@@ -120,6 +120,10 @@ member access, subscripts and slices
 {{ a[:-1] }}
 {{ a[0:2:2] }}
 {{ a[::-1] }}
+{{ foo(x=1)[0] }}
+{{ [1, 2][0] }}
+{{ "abc"[1:] }}
+{{ (a ~ b)[0] }}
 
 ---
 
@@ -171,6 +175,37 @@ member access, subscripts and slices
       value: (identifier)
       index: (slice
         step: (number))))
+  (content)
+  (expression_tag
+    (subscript_expression
+      value: (call_expression
+        name: (identifier)
+        arguments: (argument_list
+          (keyword_argument
+            name: (identifier)
+            value: (number))))
+      index: (number)))
+  (content)
+  (expression_tag
+    (subscript_expression
+      value: (array
+        (number)
+        (number))
+      index: (number)))
+  (content)
+  (expression_tag
+    (subscript_expression
+      value: (string)
+      index: (slice
+        start: (number))))
+  (content)
+  (expression_tag
+    (subscript_expression
+      value: (parenthesized_expression
+        (binary_expression
+          left: (identifier)
+          right: (identifier)))
+      index: (number)))
   (content))
 
 ==================
