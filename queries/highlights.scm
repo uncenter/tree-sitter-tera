@@ -37,7 +37,6 @@
 [
   "*"
   "**"
-  "/"
   "//"
   "%"
   "|"
@@ -47,13 +46,19 @@
   "="
   "=="
   "!="
-  "<"
-  ">"
   "<="
   ">="
   "?."
   "..."
 ] @operator
+
+; `<`, `>` and `/` are also component tag brackets.
+(binary_expression
+  operator: [
+    "/"
+    "<"
+    ">"
+  ] @operator)
 
 [
   "("
