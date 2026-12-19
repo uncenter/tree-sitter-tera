@@ -35,6 +35,11 @@ export default grammar({
 				$.frontmatter_delimiter,
 			),
 
+		// Hidden rules rather than inline `choice`s: with the trimming variants inlined, every tag's
+		// states get duplicated for each delimiter variant, roughly 100 extra states.
+		_tag_open: (_) => choice('{%', '{%-'),
+		_tag_close: (_) => choice('%}', '-%}'),
+
 		/* Primitives */
 		bool: ($) => token(/[Tt]rue|[Ff]alse/),
 		none: (_) => choice('none', 'None', 'null'),
@@ -269,25 +274,25 @@ export default grammar({
 
 		if_statement: ($) =>
 			seq(
-				statement(seq('if', field('condition', $._value))),
+				statement($, seq('if', field('condition', $._value))),
 				field('consequence', repeat($._template)),
 				optional(field('alternative', repeat($.elif_clause))),
 				optional(field('alternative', $.else_clause)),
-				statement('endif'),
+				statement($, 'endif'),
 			),
 		elif_clause: ($) =>
 			seq(
-				statement(field('condition', seq('elif', $._value))),
+				statement($, field('condition', seq('elif', $._value))),
 				field('consequence', repeat($._template)),
 			),
 		else_clause: ($) =>
 			seq(
-				statement('else'),
+				statement($, 'else'),
 				field('consequence', repeat($._template)),
 			),
 		for_statement: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						'for',
 						field(
@@ -300,13 +305,13 @@ export default grammar({
 				),
 				field('body', repeat($._template)),
 				optional(field('alternative', $.else_clause)),
-				statement('endfor'),
+				statement($, 'endfor'),
 			),
 		// Can't only put inside break & continue statements in `for_statement`, as `if_statement`s within `for_statement`s can contain them.
-		for_break_statement: ($) => statement('break'),
-		for_continue_statement: ($) => statement('continue'),
+		for_break_statement: ($) => statement($, 'break'),
+		for_continue_statement: ($) => statement($, 'continue'),
 		set_statement: ($) =>
-			statement(
+			statement($, 
 				seq(choice('set', 'set_global'), $.assignment_expression),
 			),
 		// A filter applied to a section or `set` block's body, without a value.
@@ -317,7 +322,7 @@ export default grammar({
 			),
 		set_block_statement: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						choice('set', 'set_global'),
 						field('name', $.identifier),
@@ -325,10 +330,10 @@ export default grammar({
 					),
 				),
 				field('body', repeat($._template)),
-				statement('endset'),
+				statement($, 'endset'),
 			),
 		include_statement: ($) =>
-			statement(
+			statement($, 
 				seq(
 					'include',
 					choice($.string, $.array),
@@ -336,10 +341,10 @@ export default grammar({
 				),
 			),
 		import_statement: ($) =>
-			statement(
+			statement($, 
 				seq('import', $.string, 'as', field('scope', $.identifier)),
 			),
-		extends_statement: ($) => statement(seq('extends', $.string)),
+		extends_statement: ($) => statement($, seq('extends', $.string)),
 		optional_parameter: ($) =>
 			seq(field('name', $.identifier), '=', field('value', $._literal)),
 		parameter_list: ($) =>
@@ -355,7 +360,7 @@ export default grammar({
 			),
 		macro_statement: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						'macro',
 						field('name', $.identifier),
@@ -363,7 +368,7 @@ export default grammar({
 					),
 				),
 				field('body', repeat($._template)),
-				statement(seq('endmacro', optional($.identifier))),
+				statement($, seq('endmacro', optional($.identifier))),
 			),
 		// `name: type = default`, `@name` (implicit, read from the caller's context) or `...rest`.
 		component_parameter: ($) =>
@@ -382,7 +387,7 @@ export default grammar({
 			seq('(', commaSep($.component_parameter), ')'),
 		component_statement: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						'component',
 						field('name', $.component_name),
@@ -391,12 +396,12 @@ export default grammar({
 					),
 				),
 				field('body', repeat($._template)),
-				statement(seq('endcomponent', optional($.component_name))),
+				statement($, seq('endcomponent', optional($.component_name))),
 			),
 		// A component call with a body: `{% <name attr="x"> %}...{% </name> %}`.
 		component_block: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						'<',
 						field('name', $.component_name),
@@ -405,11 +410,11 @@ export default grammar({
 					),
 				),
 				field('body', repeat($._template)),
-				statement(seq('</', $.component_name, '>')),
+				statement($, seq('</', $.component_name, '>')),
 			),
 		filter_statement: ($) =>
 			seq(
-				statement(
+				statement($, 
 					seq(
 						'filter',
 						field('filter', $.filter_call),
@@ -417,26 +422,26 @@ export default grammar({
 					),
 				),
 				repeat($._template),
-				statement('endfilter'),
+				statement($, 'endfilter'),
 			),
 		block_statement: ($) =>
 			seq(
-				statement(seq('block', $.identifier)),
+				statement($, seq('block', $.identifier)),
 				repeat($._template),
-				statement(seq('endblock', optional($.identifier))),
+				statement($, seq('endblock', optional($.identifier))),
 			),
 		raw_statement: ($) =>
 			seq(
-				statement('raw'),
+				statement($, 'raw'),
 				optional(field('body', $.raw_content)),
-				statement('endraw'),
+				statement($, 'endraw'),
 			),
 	},
 });
 
 // Helper function to create statements ({% ... %}) without repeating the brackets and the optional whitespace trimming parts.
-function statement(inner) {
-	return seq(choice('{%', '{%-'), inner, choice('%}', '-%}'));
+function statement($, inner) {
+	return seq($._tag_open, inner, $._tag_close);
 }
 
 function commaSep(rule) {
