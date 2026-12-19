@@ -38,7 +38,7 @@ export default grammar({
 		/* Primitives */
 		bool: ($) => token(/[Tt]rue|[Ff]alse/),
 		none: (_) => choice('none', 'None', 'null'),
-		number: ($) => token(/[\+-]?[0-9]+(\.[0-9]+)?/),
+		number: ($) => token(/[\+-]?[0-9]+(\.[0-9]*)?/),
 		string: ($) =>
 			choice(
 				...["'", '"', '`'].map((quote) =>

@@ -172,3 +172,23 @@ member access, subscripts and slices
       index: (slice
         step: (number))))
   (content))
+
+==================
+numbers
+==================
+
+{{ 1 }}{{ 1.5 }}{{ 1. }}{{ -1 }}
+
+---
+
+(source_file
+  (content)
+  (expression_tag
+    (number))
+  (expression_tag
+    (number))
+  (expression_tag
+    (number))
+  (expression_tag
+    (number))
+  (content))
