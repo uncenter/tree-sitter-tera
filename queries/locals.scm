@@ -4,6 +4,11 @@
   (parameter_list
     (identifier) @local.definition))
 
+(for_statement) @local.scope
+
+(for_statement
+  left: (identifier) @local.definition)
+
 (assignment_expression
    left: (identifier) @local.definition)
 
