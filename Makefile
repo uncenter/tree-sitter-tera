@@ -5,7 +5,7 @@ endif
 LANGUAGE_NAME := tree-sitter-tera
 HOMEPAGE_URL := https://github.com/uncenter/tree-sitter-tera
 # x-release-please-start-version
-VERSION := 0.1.3
+VERSION := 0.1.4
 # x-release-please-end
 
 # repository

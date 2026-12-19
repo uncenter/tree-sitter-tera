@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/uncenter/tree-sitter-tera/compare/v0.1.3...v0.1.4) (2026-12-19)
+
+
+### Bug Fixes
+
+* **queries/locals:** cover for loops ([72c5ede](https://github.com/uncenter/tree-sitter-tera/commit/72c5edefc3cb0a1be52a5722dc1daf5e1dab0629))
+
 ## [0.1.3](https://github.com/uncenter/tree-sitter-tera/compare/v0.1.2...v0.1.3) (2026-11-01)
 
 
